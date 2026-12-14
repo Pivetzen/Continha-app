@@ -22,16 +22,12 @@
             });
         }
     </script>
-    <!-- Favicon do site -->
-    <link rel="icon" type="image/png" href="https://cdn.pixabay.com/photo/2020/10/29/09/29/payment-5695697_1280.png">
     <!-- Biblioteca PapaParse para ler CSV da Planilha -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <!-- Tailwind CSS para estilização rápida e responsiva -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Ícones FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SDK Oficial do Stripe para suporte a Google Pay / Apple Pay -->
-    <script src="https://js.stripe.com/v3/"></script>
     <style>
         /* Estilo do Banner Dinâmico no Topo */
         .ad-banner-slot {
@@ -56,6 +52,249 @@
             display: block;
             transition: opacity 0.3s ease-in-out;
         }
+
+        /* --- RODAPÉ COMPACTO FIXO --- */
+        .compact-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            border-top: 1px solid #cbd5e1;
+            padding: 8px 14px;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom, 6px));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+            z-index: 40;
+        }
+
+        .footer-brand {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-open-donate {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .btn-open-donate:hover {
+            background-color: #fee2e2;
+        }
+
+        /* --- MODAL DE APOIO / DOAÇÃO --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 16px;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.3);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: modalScale 0.25s ease;
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.94) translateY(8px); }
+            to { transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        }
+
+        .modal-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            font-size: 1rem;
+            color: #64748b;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .modal-close:hover {
+            color: #0f172a;
+            background: #f1f5f9;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .donation-subtitle {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .donation-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .donation-input {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+            text-align: center;
+            outline: none;
+        }
+
+        .donation-input:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+        }
+
+        .btn-pix {
+            background-color: #059669;
+            color: white;
+            font-weight: 600;
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-pix:hover { background-color: #047857; }
+
+        .pix-success-msg {
+            font-size: 0.72rem;
+            color: #059669;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .infinitepay-divider {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+            margin-top: 4px;
+        }
+
+        .infinitepay-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .infinitepay-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-infinitepay {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            background-color: #00D632;
+            color: #000000;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: transform 0.1s, background-color 0.15s;
+        }
+
+        .btn-infinitepay:hover { background-color: #00B82B; }
+        .btn-infinitepay:active { transform: scale(0.95); }
+
+        .btn-infinitepay .label-doar {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+            line-height: 1;
+        }
+
+        .btn-infinitepay .label-valor {
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -63,7 +302,6 @@
     <!-- BANNER DE ANÚNCIOS DINÂMICO FIXO NO TOPO -->
     <div class="sticky top-0 left-0 w-full z-50 bg-slate-200 border-b border-slate-300 py-1 text-center shadow-md">
         <div id="topo-banner-container" class="ad-banner-slot">
-            <!-- Carregado via script da nova planilha exclusiva -->
             <a href="#" id="topoAdLink" target="_blank" rel="noopener">
                 <img id="topoAdImg" src="" alt="Publicidade">
             </a>
@@ -71,7 +309,7 @@
     </div>
     
     <!-- Container Principal -->
-    <main class="max-w-xl w-full mx-auto p-4 flex-grow mb-56">
+    <main class="max-w-xl w-full mx-auto p-4 flex-grow pb-20">
         
         <!-- Cabeçalho -->
         <header class="text-center mb-6">
@@ -87,7 +325,6 @@
                 <h2 class="text-md font-semibold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-users text-indigo-500"></i> 1. Pessoas na Mesa
                 </h2>
-                <!-- Botão Limpar Tudo -->
                 <button onclick="limparTudo()" class="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg border border-red-200 transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-rotate-left"></i> Limpar Tudo
                 </button>
@@ -99,9 +336,7 @@
                     <i class="fa-solid fa-plus"></i> Adicionar
                 </button>
             </div>
-            <div id="listaPessoas" class="flex flex-wrap gap-2">
-                <!-- Inserido via JS -->
-            </div>
+            <div id="listaPessoas" class="flex flex-wrap gap-2"></div>
         </section>
 
         <!-- Seção 2: Adicionar Itens -->
@@ -129,9 +364,7 @@
                 <!-- Seletor de Participantes Específicos para o Item -->
                 <div id="containerSelecaoConsumidores" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200">
                     <label class="text-xs font-semibold text-slate-700 block mb-2">Quem vai rachar este item?</label>
-                    <div id="checkboxesConsumidores" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div id="checkboxesConsumidores" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto"></div>
                 </div>
 
                 <button onclick="adicionarItem()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-1">
@@ -170,9 +403,7 @@
                             <th class="py-2 text-right">Ação</th>
                         </tr>
                     </thead>
-                    <tbody id="tabelaItens">
-                        <!-- Inserido via JS -->
-                    </tbody>
+                    <tbody id="tabelaItens"></tbody>
                 </table>
             </div>
         </section>
@@ -215,9 +446,7 @@
                     <i class="fa-solid fa-equals"></i> Calcular Igual
                 </button>
             </div>
-            <div id="resultadoDivisaoIgual" class="mt-3 hidden bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
-                <!-- Preenchido via JS -->
-            </div>
+            <div id="resultadoDivisaoIgual" class="mt-3 hidden bg-slate-50 p-3 rounded-lg border border-slate-200 text-center"></div>
         </section>
 
         <!-- Seção 5: Resultados do Rateio Detalhado -->
@@ -226,9 +455,7 @@
                 <i class="fa-solid fa-wallet text-emerald-600"></i> Resultado por Pessoa (Consumo Real)
             </h2>
             
-            <div id="listaResultados" class="space-y-3 mb-4">
-                <!-- Inserido via JS -->
-            </div>
+            <div id="listaResultados" class="space-y-3 mb-4"></div>
 
             <button onclick="copiarResumoWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2">
                 <i class="fa-brands fa-whatsapp text-lg"></i> Copiar Relatório (WhatsApp)
@@ -237,56 +464,62 @@
 
     </main>
 
-    <!-- RODAPÉ FIXO NO BOTTOM -->
-    <footer class="fixed bottom-0 left-0 w-full bg-slate-100 border-t border-slate-300 py-2.5 text-center text-xs text-slate-600 z-40 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-        
-        <!-- SEÇÃO DE DOAÇÃO / APOIO -->
-        <div class="max-w-md mx-auto px-3 py-2 bg-white rounded-xl shadow-sm border border-slate-300 mb-1 mx-3 sm:mx-auto">
-            <p class="font-semibold text-slate-800 mb-1.5 flex items-center justify-center gap-1 text-xs">
-                <i class="fa-solid fa-heart text-red-500"></i> Gostou do app? Apoie o projeto!
-            </p>
-            
-            <!-- Opção 1: Pix Personalizado (Digitar Valor) -->
-            <div class="flex items-center gap-2 mb-2">
-                <div class="relative flex-grow">
-                    <input type="text" id="inputValorDoacao" value="Digite um valor..." inputmode="decimal" pattern="[0-9]*" oninput="mascaraMoedaDoacao(this)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-800 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <button onclick="gerarECopiarPixDoacao()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
-                    <i class="fa-regular fa-copy"></i> Copiar Pix
-                </button>
-            </div>
-            <p id="msgSucessoPix" class="text-[10px] text-emerald-600 font-semibold mb-2 hidden">
-                <i class="fa-solid fa-check-circle"></i> Código Pix Copia e Cola copiado! Abra seu banco para pagar.
-            </p>
+    <!-- RODAPÉ COMPACTO FIXO -->
+    <footer class="compact-footer">
+        <span class="footer-brand">Continha APP © 2026</span>
+        <button type="button" class="btn-open-donate" onclick="abrirModalDoacao()">
+            <i class="fa-solid fa-heart"></i> Apoiar o app
+        </button>
+    </footer>
 
-            <!-- Divisor sutil -->
-            <div class="border-t border-slate-200 my-1.5 pt-1.5">
-                <p class="text-[10px] text-slate-400 mb-1">Ou escolha um valor via Cartão / Pix (InfinitePay):</p>
+    <!-- MODAL DE APOIO / DOAÇÃO -->
+    <div id="donateModal" class="modal-overlay" onclick="fecharModalDoacao(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-heart" style="color: #ef4444;"></i> Apoie o Continha APP
+                </div>
+                <button class="modal-close" onclick="fecharModalDoacaoDirect()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="donation-subtitle">Sua contribuição ajuda a manter o app gratuito e sempre disponível para dividir a conta.</p>
                 
-                <!-- Opção 2: Grid de Botões InfinitePay abaixo -->
-                <div class="grid grid-cols-4 gap-1.5 w-full">
-                    <a href="https://link.infinitepay.io/matheusmaia_32/VC1BLUEtSQ-sTlL5IePTQ-10,00" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1.5 px-1 bg-[#00D632] hover:bg-[#00B82B] text-black font-semibold rounded-lg shadow-sm transition-transform active:scale-95 text-decoration-none">
-                        <span class="text-[9px] uppercase tracking-wider opacity-80 leading-none">Doar</span>
-                        <span class="text-xs font-extrabold mt-0.5">R$ 10</span>
-                    </a>
-                    <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-xL8lVxgLO0-50,00" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1.5 px-1 bg-[#00D632] hover:bg-[#00B82B] text-black font-semibold rounded-lg shadow-sm transition-transform active:scale-95 text-decoration-none">
-                        <span class="text-[9px] uppercase tracking-wider opacity-80 leading-none">Doar</span>
-                        <span class="text-xs font-extrabold mt-0.5">R$ 50</span>
-                    </a>
-                    <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-7uZQXCY1fs-100,00" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1.5 px-1 bg-[#00D632] hover:bg-[#00B82B] text-black font-semibold rounded-lg shadow-sm transition-transform active:scale-95 text-decoration-none">
-                        <span class="text-[9px] uppercase tracking-wider opacity-80 leading-none">Doar</span>
-                        <span class="text-xs font-extrabold mt-0.5">R$ 100</span>
-                    </a>
-                    <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-FoXoBv2yil-200,00" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1.5 px-1 bg-[#00D632] hover:bg-[#00B82B] text-black font-semibold rounded-lg shadow-sm transition-transform active:scale-95 text-decoration-none">
-                        <span class="text-[9px] uppercase tracking-wider opacity-80 leading-none">Doar</span>
-                        <span class="text-xs font-extrabold mt-0.5">R$ 200</span>
-                    </a>
+                <!-- Opção 1: Pix Personalizado -->
+                <div class="donation-controls">
+                    <input type="text" id="inputValorDoacao" value="Digite um valor..." inputmode="decimal" pattern="[0-9]*" oninput="mascaraMoedaDoacao(this)" class="donation-input">
+                    <button onclick="gerarECopiarPixDoacao()" class="btn-pix">
+                        <i class="fa-regular fa-copy"></i> Copiar Pix
+                    </button>
+                </div>
+                <p id="msgSucessoPix" class="pix-success-msg">
+                    <i class="fa-solid fa-check-circle"></i> Código Pix Copia e Cola copiado! Abra seu banco para pagar.
+                </p>
+
+                <!-- Opção 2: InfinitePay -->
+                <div class="infinitepay-divider">
+                    <p class="infinitepay-text">Ou escolha um valor rápido via Cartão / Pix (InfinitePay):</p>
+                    <div class="infinitepay-grid">
+                        <a href="https://link.infinitepay.io/matheusmaia_32/VC1BLUEtSQ-sTlL5IePTQ-10,00" target="_blank" rel="noopener noreferrer" class="btn-infinitepay">
+                            <span class="label-doar">Doar</span>
+                            <span class="label-valor">R$ 10</span>
+                        </a>
+                        <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-xL8lVxgLO0-50,00" target="_blank" rel="noopener noreferrer" class="btn-infinitepay">
+                            <span class="label-doar">Doar</span>
+                            <span class="label-valor">R$ 50</span>
+                        </a>
+                        <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-7uZQXCY1fs-100,00" target="_blank" rel="noopener noreferrer" class="btn-infinitepay">
+                            <span class="label-doar">Doar</span>
+                            <span class="label-valor">R$ 100</span>
+                        </a>
+                        <a href="https://link.infinitepay.io/matheusmaia_32/VC1DLUMtSQ-FoXoBv2yil-200,00" target="_blank" rel="noopener noreferrer" class="btn-infinitepay">
+                            <span class="label-doar">Doar</span>
+                            <span class="label-valor">R$ 200</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    
-        <p class="text-[10px] text-slate-400 mt-1">Continha APP © 2026 - Todos os direitos reservados</p>
-    </footer>
+    </div>
 
     <!-- SCRIPT DE CARREGAMENTO DOS ANÚNCIOS DA NOVA PLANILHA EXCLUSIVA -->
     <script>
@@ -378,11 +611,23 @@
         });
     </script>
 
-    <!-- SCRIPT DE GERAÇÃO DO PIX -->
+    <!-- SCRIPT DO MODAL E GERAÇÃO DO PIX -->
     <script>
         const CHAVE_PIX_RECEPTOR = "matheuzzu@hotmail.com";
         const NOME_RECEPTOR = "MATHEUS ARRUDA MAIA";
         const CIDADE_RECEPTOR = "FORTALEZA";
+
+        function abrirModalDoacao() {
+            document.getElementById('donateModal').classList.add('active');
+        }
+
+        function fecharModalDoacaoDirect() {
+            document.getElementById('donateModal').classList.remove('active');
+        }
+
+        function fecharModalDoacao(event) {
+            if (event.target.id === 'donateModal') fecharModalDoacaoDirect();
+        }
     
         function gerarPayloadPix(chave, nome, cidade, valor, txid = "***") {
             function formatField(id, value) {
@@ -444,9 +689,9 @@
             navigator.clipboard.writeText(pixPayload).then(() => {
                 const msg = document.getElementById('msgSucessoPix');
                 if (msg) {
-                    msg.classList.remove('hidden');
+                    msg.style.display = 'block';
                     setTimeout(() => {
-                        msg.classList.add('hidden');
+                        msg.style.display = 'none';
                     }, 5000);
                 }
             }).catch(err => {
